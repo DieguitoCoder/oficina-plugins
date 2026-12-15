@@ -11,7 +11,9 @@ público: no necesitas cuenta de GitHub.
 - **Agentes** `oficina:atlas`, `oficina:orion`, `oficina:clio`, … (los 14 del equipo).
   Pídeselos por nombre («usa oficina:nova para…») o con `@agent-oficina:nova`.
 - **Rutinas**: `/oficina:nuevo-proyecto`, `/oficina:reporte-diario`, `/oficina:guardar-regla`,
-  `/oficina:revision-semanal`.
+  `/oficina:revision-semanal`, y las de la Software Factory (cualquier tipo y tamaño de
+  proyecto): `/oficina:hu`, `/oficina:release`, `/oficina:vigilante`, `/oficina:revisar-pr`,
+  `/oficina:retro`. `/oficina:nuevo-proyecto` recorre las fases del playbook y copia la plantilla.
 - **Manual del equipo**: skill `oficina:manual` (se carga cuando hace falta).
 - **Puente con la oficina**: skill `/oficina:oficina` y las herramientas MCP `oficina_estado`,
   `oficina_abrir`, `oficina_grafo` (pregunta al grafo de conocimiento del proyecto: código,

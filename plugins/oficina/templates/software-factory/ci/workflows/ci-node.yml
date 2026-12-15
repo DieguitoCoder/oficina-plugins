@@ -1,0 +1,50 @@
+# Example CI for Node/TypeScript profiles (node-nest, node-express, nextjs, react-vite, angular).
+# Copy to .github/workflows/ci.yml and adjust the scripts to your package.json and the working
+# directory (every line marked `# edit here`). The working directory is a literal, not an `env`
+# expression, so it is valid wherever GitHub Actions evaluates it.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main, dev, "sprint/**"]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  NODE_VERSION: "22"
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: . # edit here
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json # edit here (path of the lockfile)
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --coverage
+      - run: npm run build
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # gitleaks-action@v2 needs a GITLEAKS_LICENSE secret when the repo belongs to an organization
+      # (free license from gitleaks.io). Without a license, replace this step with the CLI image, e.g.:
+      #   - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.0 detect --source /repo --redact --verbose
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }} # required for organization repos
+      - run: npm audit --audit-level=high
+        working-directory: . # edit here

@@ -1,0 +1,57 @@
+"""Postgres test fixtures with testcontainers (copy to tests/db_fixtures.py, adjust imports).
+
+Why this shape (lesson learned): a test suite that creates one engine per test exhausts
+Postgres connections. So:
+  - the container starts with max_connections=300,
+  - there is ONE cached engine per database (template DB or per-worker DB),
+  - every engine is disposed at the end of the session.
+"""
+from __future__ import annotations
+
+import pytest
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import Engine
+from testcontainers.postgres import PostgresContainer
+
+_ENGINES: dict[str, Engine] = {}
+
+
+def engine_for(url: str) -> Engine:
+    """One cached engine per database URL."""
+    if url not in _ENGINES:
+        _ENGINES[url] = create_engine(url, pool_size=5, max_overflow=5, pool_pre_ping=True)
+    return _ENGINES[url]
+
+
+@pytest.fixture(scope="session")
+def pg_container():
+    container = PostgresContainer("postgres:16-alpine").with_command("postgres -c max_connections=300")
+    with container as pg:
+        yield pg
+
+
+@pytest.fixture(scope="session")
+def admin_engine(pg_container) -> Engine:
+    return engine_for(pg_container.get_connection_url())
+
+
+@pytest.fixture(scope="session")
+def make_database(admin_engine, pg_container):
+    """Factory: creates a fresh database and returns its (cached) engine."""
+
+    def _make(name: str) -> Engine:
+        with admin_engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+            conn.execute(text(f'DROP DATABASE IF EXISTS "{name}"'))
+            conn.execute(text(f'CREATE DATABASE "{name}"'))
+        url = pg_container.get_connection_url().rsplit("/", 1)[0] + f"/{name}"
+        return engine_for(url)
+
+    return _make
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _dispose_engines():
+    yield
+    for engine in _ENGINES.values():
+        engine.dispose()
+    _ENGINES.clear()

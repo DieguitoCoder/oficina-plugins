@@ -12,6 +12,12 @@
       "source": "./plugins/oficina",
       "description": "Oficina Agéntica: 14 agentes de desarrollo (Atlas, Orion, Clio, Nova...), el manual del equipo, las rutinas de la oficina y un puente MCP a la oficina abierta en tu equipo.",
       "category": "development"
+    },
+    {
+      "name": "agent-radar",
+      "source": "./plugins/agent-radar",
+      "description": "Agent Radar: panel en vivo estilo terminal con lo que hace cada subagente (tarea, última acción, progreso y tiempo estimado), el flujo de cada HU y tu uso de Claude (sesión de 5 h y semana). Se abre con /radaragents.",
+      "category": "productivity"
     }
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "name": "agent-radar",
+  "version": "1.3.1",
+  "description": "Live pane of the subagents at work (task, last action, progress, ETA), each story's flow and your Claude usage (5-hour session and week). Open it with /radaragents.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "DieguitoCoder"
+  }
+}

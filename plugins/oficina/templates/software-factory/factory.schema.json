@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Software Factory project config (.claude/factory.json)",
+  "description": "Per-project WORKFLOW configuration only. It must never hold secrets or security switches: guard rails live in .claude/hooks and are not configurable here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["size", "type", "profiles", "repos", "branches", "pr", "watcher"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "size": { "enum": ["S", "M", "L"], "description": "S light, M standard, L full kit (PLAYBOOK §0.1)." },
+    "type": {
+      "enum": ["landing", "web-app", "api", "mobile-desktop", "ai-system", "data-ingestion", "script", "other"],
+      "description": "Project type (PLAYBOOK §0.2)."
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["back", "front", "mobile", "infra"],
+      "properties": {
+        "back": { "enum": ["none", "python-fastapi", "node-nest", "node-express", "nextjs-fullstack"] },
+        "front": { "enum": ["none", "angular", "react-vite", "nextjs"] },
+        "mobile": { "enum": ["none", "expo", "tauri", "electron"] },
+        "infra": { "enum": ["none", "aws-lambda", "vercel", "railway", "render", "fly", "docker-vps"] }
+      }
+    },
+    "repos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "role"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", "description": "owner/repo" },
+          "role": { "enum": ["back", "front", "mobile", "infra", "docs", "fullstack", "other"] }
+        }
+      }
+    },
+    "branches": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["integration", "release"],
+      "properties": {
+        "integration": { "type": "string", "description": "Branch PRs target, e.g. sprint/{NN} (L) or main (S/M)." },
+        "release": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Promotion path, in order, e.g. [\"sprint/{NN}\", \"dev\", \"main\"]." }
+      }
+    },
+    "pr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["humanReviewers", "removeReviewers", "labels"],
+      "properties": {
+        "humanReviewers": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9][A-Za-z0-9_.-]*)?$" }, "description": "Requested on every PR after `gh pr create`." },
+        "removeReviewers": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9][A-Za-z0-9_.-]*)?$" }, "description": "Users or org/team slugs that get auto-requested (CODEOWNERS, org rules) and must be removed." },
+        "labels": { "type": "array", "items": { "type": "string", "maxLength": 50 }, "description": "Labels added to every PR (they must already exist in the repo)." }
+      }
+    },
+    "watcher": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intervalMinutes", "repos"],
+      "properties": {
+        "intervalMinutes": { "type": "integer", "minimum": 1, "maximum": 240 },
+        "repos": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" } }
+      }
+    }
+  }
+}

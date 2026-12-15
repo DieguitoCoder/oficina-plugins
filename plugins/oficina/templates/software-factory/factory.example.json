@@ -1,0 +1,28 @@
+{
+  "$schema": "./factory.schema.json",
+  "size": "M",
+  "type": "web-app",
+  "profiles": {
+    "back": "python-fastapi",
+    "front": "react-vite",
+    "mobile": "none",
+    "infra": "none"
+  },
+  "repos": [
+    { "name": "acme/example-api", "role": "back" },
+    { "name": "acme/example-web", "role": "front" }
+  ],
+  "branches": {
+    "integration": "sprint/{NN}",
+    "release": ["sprint/{NN}", "dev", "main"]
+  },
+  "pr": {
+    "humanReviewers": ["example-owner"],
+    "removeReviewers": ["acme/example-auto-team"],
+    "labels": []
+  },
+  "watcher": {
+    "intervalMinutes": 10,
+    "repos": ["acme/example-api", "acme/example-web"]
+  }
+}

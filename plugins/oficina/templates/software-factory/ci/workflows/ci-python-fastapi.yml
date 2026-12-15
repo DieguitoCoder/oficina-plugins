@@ -1,0 +1,86 @@
+# Example CI for the python-fastapi profile.
+# Copy to .github/workflows/ci.yml; adjust PYTHON_VERSION, the tools and the working directory
+# (every line marked `# edit here`). The working directory is a literal, not an `env` expression,
+# so it is valid wherever GitHub Actions evaluates it.
+name: ci
+on:
+  pull_request:
+    # labeled/unlabeled re-run the workflow so contract-check sees a label added after the PR was opened.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main, dev, "sprint/**"]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHON_VERSION: "3.12"
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: . # edit here
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy .
+      - name: Tests (Postgres via testcontainers, see tests/db_fixtures.py)
+        run: pytest --cov --cov-fail-under=80
+  migrations:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: . # edit here
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r requirements.txt
+      - name: Single Alembic head
+        run: test "$(alembic heads | grep -c '(head)')" = "1"
+  # --- contract-check (only when front and back are separate; see PLAYBOOK principle 5) ---
+  contract-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect breaking changes against the target branch
+        env:
+          BASE_REF: ${{ github.base_ref }} # empty on push events
+        run: bash scripts/check_breaking.sh "origin/${BASE_REF:-main}" contracts/openapi.json
+      - name: Fail if the contract changed without the label
+        if: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'contrato') }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF" --depth=1
+          if ! git diff --quiet "origin/$BASE_REF" -- contracts/openapi.json; then
+            echo "::error::contracts/openapi.json changed: the PR needs the 'contrato' label (and 'breaking' if it breaks)."
+            exit 1
+          fi
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # gitleaks-action@v2 needs a GITLEAKS_LICENSE secret when the repo belongs to an organization
+      # (free license from gitleaks.io). Without a license, replace this step with the CLI image, e.g.:
+      #   - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.0 detect --source /repo --redact --verbose
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }} # required for organization repos
+      - run: pipx run pip-audit -r requirements.txt
+      # IaC profile only: checkov, with the justified baseline in .ci/checkov (see ci/checkov/README.md)

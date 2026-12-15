@@ -1,0 +1,11 @@
+# Copy to .gitleaksignore at the repo root.
+# Format, one finding per line (the fingerprint gitleaks prints):
+#   <commit>:<file>:<rule-id>:<line>
+# EVERY entry needs a justification comment on the line above, reviewed by Lens:
+#   - why it is a false positive (never "it is a real secret we will rotate later"),
+#   - who approved it and when.
+# A real secret is never ignored: rotate it, then clean the history with the owner's approval.
+#
+# Example (delete when you add real entries):
+# False positive: test fixture with a 62-char alphabet constant, not a credential. Approved by [owner], AAAA-MM-DD.
+# 0000000000000000000000000000000000000000:tests/fixtures/alphabet.py:generic-api-key:12

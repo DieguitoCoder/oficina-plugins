@@ -90,7 +90,26 @@ unverified work.
 - **On correction:** `/oficina:guardar-regla` — turn a mistake into a permanent rule in
   the agent's manual, so it never repeats (the guide's golden rule).
 - **Weekly:** `/oficina:revision-semanal` — 15-minute review: what went well, what didn't,
-  what new rules to add.
+  what new rules to add. `/oficina:retro` closes a project or sprint.
+
+## Software Factory (any project type and size)
+
+Playbook: `docs/software-factory/PLAYBOOK.md` (a verbatim copy ships with the template as `PLAYBOOK.md`;
+the template lives in `plugin/oficina/templates/software-factory/`, in the plugin
+`${CLAUDE_PLUGIN_ROOT}/templates/software-factory/`).
+Numbered kit `docs/kit/` as the single source of truth, rule IDs (`BIZ-*`, `SEC-*`, `DS-*`), roles
+separated (Forge builds, Lens reviews, Vera verifies; unverified = blocking), contract first, the
+human decides (push, merge, deploy). Size S/M/L decides how much of it a project uses.
+
+- `/oficina:nuevo-proyecto` — phases 0-7 with an owner review between phases, then scaffolds the template.
+- `/oficina:hu <id>` — one story: worktree, builder, Lens, Vera, then (owner OK) push + PR.
+- `/oficina:release <from> <to>` — checklist, release PR (merge commit, never squash), post-deploy checks.
+- `/oficina:vigilante` — PR watcher for the repos in `.claude/factory.json`.
+- `/oficina:revisar-pr <repo> <n>` — review of someone else's PR, comment only, never approve.
+- `/oficina:retro` — closing retrospective; proposes template/playbook/agent-rule improvements.
+
+These commands respect the Simple/Professional git modes and never push, merge or write via `gh`
+without the owner's explicit OK.
 
 ## The golden rule (from the guide)
 

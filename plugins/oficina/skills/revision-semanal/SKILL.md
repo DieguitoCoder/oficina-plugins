@@ -17,3 +17,5 @@ Con lo que hicimos en las sesiones recientes, dime (máximo 5 puntos):
 
 Si propones reglas, pregúntame cuáles apruebas antes de guardarlas con el mismo
 método de `/oficina:guardar-regla`. Respóndeme en español.
+
+Si es el cierre de un proyecto o sprint, usa `/oficina:retro` (retrospectiva con métricas y mejoras a la plantilla).

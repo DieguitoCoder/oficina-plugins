@@ -26,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SERVER_NAME = "oficina";
-export const SERVER_VERSION = "1.3.0";
+export const SERVER_VERSION = "1.3.1";
 export const CORE_FILE = "core.json";
 export const NOT_RUNNING = "La oficina no está abierta: abre la app «Oficina Agéntica» en este equipo (o ejecuta `oficina iniciar` en la terminal) y vuelve a intentarlo.";
 const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
